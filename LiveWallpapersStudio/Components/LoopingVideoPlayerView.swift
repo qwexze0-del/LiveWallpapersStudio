@@ -51,7 +51,7 @@ struct LoopingVideoPlayerView: UIViewRepresentable {
     @MainActor
     final class Coordinator: NSObject {
         var player: AVPlayer?
-        private var endObserver: NSObjectProtocol?
+        nonisolated(unsafe) private var endObserver: NSObjectProtocol?
 
         func observeLoop(for item: AVPlayerItem) {
             if let endObserver {
