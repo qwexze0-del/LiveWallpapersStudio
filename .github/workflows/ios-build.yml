@@ -1,0 +1,55 @@
+name: Build iOS (Live Wallpapers Studio)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-ios:
+    runs-on: macos-26
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select latest Xcode
+        run: |
+          echo "Available Xcode versions:"
+          ls -d /Applications/Xcode*.app || true
+          xcodebuild -version
+
+      - name: Generate Xcode project (if XcodeGen installed)
+        run: |
+          if command -v xcodegen >/dev/null 2>&1 && [ -f project.yml ]; then
+            echo "XcodeGen detected — project.xcodeproj already included, skipping overwrite."
+          fi
+
+      - name: Build unsigned .app for iPhone (iOS Device)
+        run: |
+          xcodebuild clean build \
+            -project LiveWallpapersStudio.xcodeproj \
+            -scheme LiveWallpapersStudio \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            ONLY_ACTIVE_ARCH=NO
+
+      - name: Package unsigned .ipa
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -r build/DerivedData/Build/Products/Release-iphoneos/LiveWallpapersStudio.app build/ipa/Payload/
+          cd build/ipa
+          zip -r ../LiveWallpapersStudio-unsigned.ipa Payload
+
+      - name: Upload .ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LiveWallpapersStudio-unsigned-ipa
+          path: build/LiveWallpapersStudio-unsigned.ipa
+          retention-days: 14
