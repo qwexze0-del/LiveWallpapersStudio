@@ -15,6 +15,7 @@ struct WallpaperDetailView: View {
     @State private var showInstallGuide = false
     @State private var showDeleteConfirm = false
     @State private var isExporting = false
+    @State private var showAfterExportSheet = false
     @State private var statusBanner: String?
     @State private var errorMessage: String?
     @State private var livePhoto: PHLivePhoto?
@@ -72,6 +73,23 @@ struct WallpaperDetailView: View {
             Button("Отмена", role: .cancel) {}
         } message: {
             Text("Файл будет удалён из локального хранилища приложения.")
+        }
+        .confirmationDialog(
+            "Обои сохранены в «Фото»",
+            isPresented: $showAfterExportSheet,
+            titleVisibility: .visible
+        ) {
+            Button("Открыть Настройки") {
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    UIApplication.shared.open(url)
+                }
+            }
+            Button("Как установить") {
+                showInstallGuide = true
+            }
+            Button("Готово", role: .cancel) {}
+        } message: {
+            Text("Из-за ограничений iOS сторонние приложения не могут менять экран блокировки напрямую. Откройте Настройки → Обои → Добавить новые обои и выберите сохранённый файл.")
         }
         .task {
             await prepareMediaForDetail()
@@ -298,7 +316,7 @@ struct WallpaperDetailView: View {
                         Image(systemName: "square.and.arrow.down")
                             .font(.headline)
                     }
-                    Text(isExporting ? "Сохранение..." : "Сохранить в Фото")
+                    Text(isExporting ? "Подготовка..." : "Установить обои")
                         .font(.headline)
                 }
                 .frame(maxWidth: .infinity)
@@ -349,7 +367,8 @@ struct WallpaperDetailView: View {
                 }
                 try await PhotoLibraryService.saveImage(rendered)
                 settings.impact(.medium)
-                statusBanner = "Сохранено в «Фото» (828 × 1792). Откройте инструкцию для установки."
+                statusBanner = "Сохранено в «Фото» (828 × 1792)."
+                showAfterExportSheet = true
             } else {
                 switch item.mediaType {
                 case .livePhoto:
@@ -378,6 +397,7 @@ struct WallpaperDetailView: View {
                     break
                 }
                 settings.impact(.medium)
+                showAfterExportSheet = true
             }
         } catch {
             errorMessage = error.localizedDescription
