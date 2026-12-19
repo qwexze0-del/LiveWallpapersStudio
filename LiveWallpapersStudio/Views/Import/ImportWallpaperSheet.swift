@@ -52,15 +52,16 @@ struct ImportWallpaperSheet: View {
                 VStack(spacing: 18) {
                     previewCard
 
+                    let hasLoadedMedia = loadedMediaType != nil
                     PhotosPicker(
                         selection: $pickerItem,
                         matching: .any(of: [.images, .videos, .livePhotos]),
                         photoLibrary: .shared()
                     ) {
                         HStack(spacing: 10) {
-                            Image(systemName: loadedMediaType == nil ? "photo.on.rectangle.angled" : "arrow.triangle.2.circlepath")
+                            Image(systemName: hasLoadedMedia ? "arrow.triangle.2.circlepath" : "photo.on.rectangle.angled")
                                 .font(.headline)
-                            Text(loadedMediaType == nil ? "Выбрать из галереи iPhone" : "Заменить файл")
+                            Text(hasLoadedMedia ? "Заменить файл" : "Выбрать из галереи iPhone")
                                 .font(.headline)
                         }
                         .frame(maxWidth: .infinity)

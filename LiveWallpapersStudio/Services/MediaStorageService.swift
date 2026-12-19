@@ -162,7 +162,7 @@ actor MediaStorageService {
     }
 
     func loadThumbnailImage(fileName: String?) -> UIImage? {
-        guard let url = Self.thumbnailURL(for: fileName),
+        guard let url = thumbnailURL(for: fileName),
               fileManager.fileExists(atPath: url.path) else {
             return nil
         }
